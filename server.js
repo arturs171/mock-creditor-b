@@ -185,6 +185,21 @@ app.get('/b/status/:ref', (req, res) => {
   });
 });
 
+
+// ДОБАВЬ в server.js Mock B
+
+// локальный приёмник вебхуков, чтобы тестить без outbound
+let _lastWebhook = null;
+app.post('/_sink', (req, res) => {
+  _lastWebhook = { at: new Date().toISOString(), headers: req.headers, body: req.body };
+  console.log('[mock-b] _sink got webhook:', _lastWebhook);
+  res.json({ ok: true });
+});
+app.get('/_sink/last', (req, res) => res.json(_lastWebhook || { ok: false, note: 'no webhook yet' }));
+
+
+
+
 app.listen(CFG.PORT, CFG.HOST, () => {
   console.log(`[mock-cred B] listening on http://${CFG.HOST}:${CFG.PORT}`);
 });
